@@ -1,0 +1,38 @@
+[
+  {
+    "id": "3405538f",
+    "nama_pemesan": "armend",
+    "whatsapp": "081317028494",
+    "kamar_dipesan": "Kamar 102",
+    "tanggal_mulai": "2026-12-12",
+    "durasi_bulan": 1,
+    "total_biaya": 1300000,
+    "status_booking": "Pending",
+    "created_at": "2026-12-12T00:19:36.753Z",
+    "updated_at": "2026-12-12T00:19:36.753Z"
+  },
+  {
+    "id": "fbfac566",
+    "durasi_bulan": 3,
+    "status_booking": "Pending",
+    "kamar_dipesan": "Kamar 102 - Standard",
+    "whatsapp": "081987654321",
+    "nama_pemesan": "Siti Rahma",
+    "tanggal_mulai": "2026-03-15",
+    "total_biaya": 3900000,
+    "created_at": "2026-12-12T00:08:04.988Z",
+    "updated_at": "2026-12-12T00:08:04.988Z"
+  },
+  {
+    "id": "161cdbb0",
+    "nama_pemesan": "Ahmad Fauzi",
+    "total_biaya": 10800000,
+    "kamar_dipesan": "Kamar 101 - Deluxe",
+    "tanggal_mulai": "2026-03-01",
+    "durasi_bulan": 6,
+    "status_booking": "Dikonfirmasi",
+    "whatsapp": "081234567890",
+    "created_at": "2026-12-12T00:08:04.981Z",
+    "updated_at": "2026-12-12T00:08:04.981Z"
+  }
+]

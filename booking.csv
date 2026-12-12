@@ -1,0 +1,3 @@
+id,nama_pemesan,whatsapp,kamar_dipesan,tanggal_mulai,durasi_bulan,total_biaya,status_booking,created_at,updated_at
+fbfac566,Siti Rahma,081987654321,Kamar 102 - Standard,2026-03-15,3,3900000,Pending,2026-12-12T00:08:04.988Z,2026-12-12T00:08:04.988Z
+161cdbb0,Ahmad Fauzi,081234567890,Kamar 101 - Deluxe,2026-03-01,6,10800000,Dikonfirmasi,2026-12-12T00:08:04.981Z,2026-12-12T00:08:04.981Z

@@ -1,0 +1,38 @@
+[
+  {
+    "id": "d71dd3ac",
+    "status": "Terisi",
+    "nomor_kamar": "Kamar 201",
+    "deskripsi": "Kamar VIP eksklusif dengan Smart TV, Water Heater, Balkon pribadi, dan sofa santai.",
+    "harga": 2500000,
+    "tipe": "VIP",
+    "foto_url": "https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?auto=format&fit=crop&w=800&q=80",
+    "fasilitas": "AC, Wi-Fi, Smart TV, Water Heater, Balkon, Kasur King, Kulkas Mini",
+    "created_at": "2026-12-12T00:08:04.958Z",
+    "updated_at": "2026-12-12T00:08:04.958Z"
+  },
+  {
+    "id": "f1b3c87a",
+    "fasilitas": "AC, Wi-Fi, Kasur Single, Lemari, Kamar Mandi Luar",
+    "nomor_kamar": "Kamar 102",
+    "harga": 1300000,
+    "deskripsi": "Kamar nyaman pencahayaan alami, cocok untuk mahasiswa atau pekerja aktif.",
+    "tipe": "Standard",
+    "foto_url": "https://images.unsplash.com/photo-1555854877-bab0e564b8d5?auto=format&fit=crop&w=800&q=80",
+    "status": "Tersedia",
+    "created_at": "2026-12-12T00:08:04.948Z",
+    "updated_at": "2026-12-12T00:08:04.948Z"
+  },
+  {
+    "id": "44a43863",
+    "status": "Tersedia",
+    "tipe": "Deluxe",
+    "fasilitas": "AC, Wi-Fi, Kasur Queen, Meja Kerja, Kamar Mandi Dalam",
+    "harga": 1800000,
+    "deskripsi": "Kamar luas di lantai 1 dengan AC, Kasur Queen, Lemari 2 Pintu, dan Meja Kerja.",
+    "nomor_kamar": "Kamar 101",
+    "foto_url": "https://images.unsplash.com/photo-1598928506311-c55ded91a20c?auto=format&fit=crop&w=800&q=80",
+    "created_at": "2026-12-12T00:08:04.943Z",
+    "updated_at": "2026-12-12T00:08:04.943Z"
+  }
+]
