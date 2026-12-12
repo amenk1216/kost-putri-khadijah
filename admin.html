@@ -13,7 +13,7 @@
         .admin-sidebar { width: 280px; background: var(--emerald-900); color: var(--white); padding: 30px; display: flex; flex-direction: column; justify-content: space-between; }
         .admin-main { flex: 1; padding: 40px; overflow-y: auto; }
         .sidebar-menu { display: flex; flex-direction: column; gap: 8px; margin-top: 40px; }
-        .sidebar-link { display: flex; align-items: center; gap: 14px; padding: 14px 20px; border-radius: var(--radius-md); font-weight: 600; color: #94a3b8; transition: var(--transition); cursor: pointer; }
+        .sidebar-link { display: flex; align-items: center; gap: 14px; padding: 14px 20px; border-radius: var(--radius-md); font-weight: 600; color: #94a3b8; transition: var(--transition); cursor: pointer; text-decoration: none; }
         .sidebar-link:hover, .sidebar-link.active { background: rgba(255, 255, 255, 0.1); color: var(--white); }
         .sidebar-link i { color: var(--gold-500); }
         .admin-header-flex { display: flex; justify-content: space-between; align-items: center; margin-bottom: 40px; background: var(--white); padding: 24px 30px; border-radius: var(--radius-lg); box-shadow: var(--shadow-sm); }
@@ -28,10 +28,10 @@
         .data-table th, .data-table td { padding: 16px 20px; border-bottom: 1px solid #e2e8f0; font-size: 0.95rem; }
         .data-table th { background: var(--bg-light); color: var(--emerald-900); font-weight: 700; }
         .data-table td { color: var(--slate); }
-        .badge-status { padding: 6px 14px; border-radius: var(--radius-full); font-weight: 700; font-size: 0.75rem; text-transform: uppercase; }
+        .badge-status { padding: 6px 14px; border-radius: var(--radius-full); font-weight: 700; font-size: 0.75rem; text-transform: uppercase; display: inline-block; }
         .badge-pending { background: #fef3c7; color: #d97706; }
         .badge-confirmed { background: var(--emerald-100); color: var(--emerald-700); }
-        .action-btns { display: flex; gap: 8px; }
+        .action-btns { display: flex; gap: 8px; flex-wrap: wrap; }
     </style>
 </head>
 <body class="admin-body">
@@ -49,12 +49,12 @@
                 </div>
                 <div class="sidebar-menu">
                     <a href="#" class="sidebar-link active" onclick="switchTab('kamarTab', event)"><i class="fa-solid fa-door-open"></i> Kelola Kamar</a>
-                    <a href="#" class="sidebar-link" onclick="switchTab('bookingTab', event)"><i class="fa-solid fa-calendar-check"></i> Daftar Booking</a>
+                    <a href="#" class="sidebar-link" onclick="switchTab('bookingTab', event)"><i class="fa-solid fa-calendar-check"></i> Daftar Booking (<span id="badgeBookingCount">0</span>)</a>
                     <a href="index.html" class="sidebar-link"><i class="fa-solid fa-arrow-left"></i> Kembali ke Website</a>
                 </div>
             </div>
             <div>
-                <a href="index.html" class="btn btn-outline btn-block btn-sm"><i class="fa-solid fa-right-from-bracket"></i> Keluar Admin</a>
+                <a href="index.html" class="btn btn-outline btn-block btn-sm" style="color:white; border-color:rgba(255,255,255,0.3);"><i class="fa-solid fa-right-from-bracket"></i> Keluar Admin</a>
             </div>
         </aside>
 
@@ -65,7 +65,10 @@
                     <span class="badge-subtitle">Panel Pengelola</span>
                     <h1>Dashboard Kost Putri Khadijah</h1>
                 </div>
-                <div id="currentAdminTime" style="font-weight: 600; color: var(--slate);"></div>
+                <div style="display: flex; align-items: center; gap: 15px;">
+                    <button class="btn btn-outline btn-sm" onclick="loadAdminData()"><i class="fa-solid fa-rotate"></i> Segarkan Data</button>
+                    <div id="currentAdminTime" style="font-weight: 600; color: var(--slate);"></div>
+                </div>
             </div>
 
             <!-- Stats Overview -->
@@ -113,7 +116,7 @@
                                 </tr>
                             </thead>
                             <tbody id="adminKamarTableBody">
-                                <!-- Dinamis -->
+                                <tr><td colspan="6" class="text-center py-4">Memuat data kamar...</td></tr>
                             </tbody>
                         </table>
                     </div>
@@ -141,7 +144,7 @@
                                 </tr>
                             </thead>
                             <tbody id="adminBookingTableBody">
-                                <!-- Dinamis -->
+                                <tr><td colspan="8" class="text-center py-4">Memuat data booking...</td></tr>
                             </tbody>
                         </table>
                     </div>
@@ -236,60 +239,72 @@
 
         async function loadAdminData() {
             try {
-                const kamarList = await window.AppDB.list('kamar');
-                const bookingList = await window.AppDB.list('booking');
+                console.log("Memuat data dari database...");
+                const kamarList = await window.AppDB.list('kamar').catch(e => { console.error("Gagal load kamar", e); return []; });
+                const bookingList = await window.AppDB.list('booking').catch(e => { console.error("Gagal load booking", e); return []; });
+
+                console.log("Kamar:", kamarList);
+                console.log("Booking:", bookingList);
 
                 // Stats
                 document.getElementById('statTotalKamar').innerText = kamarList.length;
                 document.getElementById('statKamarTersedia').innerText = kamarList.filter(k => k.status === 'Tersedia').length;
-                document.getElementById('statBookingPending').innerText = bookingList.filter(b => b.status_booking === 'Pending').length;
+                document.getElementById('statBookingPending').innerText = bookingList.filter(b => (b.status_booking || b.status || 'Pending') === 'Pending').length;
+                document.getElementById('badgeBookingCount').innerText = bookingList.length;
 
                 // Render Kamar Table
                 const kamarTbody = document.getElementById('adminKamarTableBody');
-                kamarTbody.innerHTML = '';
-                kamarList.forEach(k => {
-                    const tr = document.createElement('tr');
-                    tr.innerHTML = `
-                        <td><strong>${k.nomor_kamar}</strong></td>
-                        <td>${k.tipe}</td>
-                        <td>Rp ${Number(k.harga).toLocaleString('id-ID')}</td>
-                        <td><span class="badge-status ${k.status === 'Tersedia' ? 'badge-confirmed' : 'badge-pending'}">${k.status}</span></td>
-                        <td>${k.fasilitas}</td>
-                        <td>
-                            <div class="action-btns">
-                                <button class="btn btn-sm btn-outline" style="border-color:#cbd5e1; color:var(--dark);" onclick="editKamar('${k.id}')"><i class="fa-solid fa-pen"></i></button>
-                                <button class="btn btn-sm btn-outline" style="border-color:#ef4444; color:#ef4444;" onclick="deleteKamar('${k.id}')"><i class="fa-solid fa-trash"></i></button>
-                            </div>
-                        </td>
-                    `;
-                    kamarTbody.appendChild(tr);
-                });
+                if (!kamarList || kamarList.length === 0) {
+                    kamarTbody.innerHTML = `<tr><td colspan="6" class="text-center py-4 text-gray-500">Belum ada data kamar.</td></tr>`;
+                } else {
+                    kamarTbody.innerHTML = kamarList.map(k => `
+                        <tr>
+                            <td><strong>${k.nomor_kamar || '-'}</strong></td>
+                            <td>${k.tipe || '-'}</td>
+                            <td>Rp ${Number(k.harga || 0).toLocaleString('id-ID')}</td>
+                            <td><span class="badge-status ${(k.status || '') === 'Tersedia' ? 'badge-confirmed' : 'badge-pending'}">${k.status || 'Tersedia'}</span></td>
+                            <td>${k.fasilitas || '-'}</td>
+                            <td>
+                                <div class="action-btns">
+                                    <button class="btn btn-sm btn-outline" style="border-color:#cbd5e1; color:var(--dark);" onclick="editKamar('${k.id}')"><i class="fa-solid fa-pen"></i></button>
+                                    <button class="btn btn-sm btn-outline" style="border-color:#ef4444; color:#ef4444;" onclick="deleteKamar('${k.id}')"><i class="fa-solid fa-trash"></i></button>
+                                </div>
+                            </td>
+                        </tr>
+                    `).join('');
+                }
 
                 // Render Booking Table
                 const bookingTbody = document.getElementById('adminBookingTableBody');
-                bookingTbody.innerHTML = '';
-                bookingList.forEach(b => {
-                    const tr = document.createElement('tr');
-                    tr.innerHTML = `
-                        <td><strong>${b.nama_pemesan}</strong></td>
-                        <td><a href="https://wa.me/62${b.whatsapp.replace(/^0+/, '')}" target="_blank" class="text-success"><i class="fa-brands fa-whatsapp"></i> ${b.whatsapp}</a></td>
-                        <td>Kamar ${b.kamar_dipesan}</td>
-                        <td>${b.tanggal_mulai}</td>
-                        <td>${b.durasi_bulan} Bulan</td>
-                        <td><strong>Rp ${Number(b.total_biaya).toLocaleString('id-ID')}</strong></td>
-                        <td><span class="badge-status ${b.status_booking === 'Dikonfirmasi' ? 'badge-confirmed' : 'badge-pending'}">${b.status_booking}</span></td>
-                        <td>
-                            <div class="action-btns">
-                                ${b.status_booking === 'Pending' ? `<button class="btn btn-sm btn-primary" onclick="konfirmasiBooking('${b.id}', '${b.kamar_dipesan}')"><i class="fa-solid fa-check"></i> Konfirmasi</button>` : ''}
-                                <button class="btn btn-sm btn-outline" style="border-color:#ef4444; color:#ef4444;" onclick="deleteBooking('${b.id}')"><i class="fa-solid fa-trash"></i></button>
-                            </div>
-                        </td>
-                    `;
-                    bookingTbody.appendChild(tr);
-                });
+                if (!bookingList || bookingList.length === 0) {
+                    bookingTbody.innerHTML = `<tr><td colspan="8" class="text-center py-4 text-gray-500">Belum ada data booking masuk.</td></tr>`;
+                } else {
+                    bookingTbody.innerHTML = bookingList.map(b => {
+                        const status = b.status_booking || b.status || 'Pending';
+                        const waNum = String(b.whatsapp || '').replace(/^0+/, '');
+                        return `
+                            <tr>
+                                <td><strong>${b.nama_pemesan || b.nama || '-'}</strong></td>
+                                <td><a href="https://wa.me/62${waNum}" target="_blank" class="text-success"><i class="fa-brands fa-whatsapp"></i> ${b.whatsapp || '-'}</a></td>
+                                <td>Kamar ${b.kamar_dipesan || b.kamar || '-'}</td>
+                                <td>${b.tanggal_mulai || b.tanggal || '-'}</td>
+                                <td>${b.durasi_bulan || b.durasi || 1} Bulan</td>
+                                <td><strong>Rp ${Number(b.total_biaya || b.biaya || 0).toLocaleString('id-ID')}</strong></td>
+                                <td><span class="badge-status ${status === 'Dikonfirmasi' || status === 'Confirmed' ? 'badge-confirmed' : 'badge-pending'}">${status}</span></td>
+                                <td>
+                                    <div class="action-btns">
+                                        ${status === 'Pending' ? `<button class="btn btn-sm btn-primary" onclick="konfirmasiBooking('${b.id}', '${b.kamar_dipesan || b.kamar}')"><i class="fa-solid fa-check"></i> Konfirmasi</button>` : ''}
+                                        <button class="btn btn-sm btn-outline" style="border-color:#ef4444; color:#ef4444;" onclick="deleteBooking('${b.id}')"><i class="fa-solid fa-trash"></i></button>
+                                    </div>
+                                </td>
+                            </tr>
+                        `;
+                    }).join('');
+                }
 
             } catch(err) {
-                console.error(err);
+                console.error("Gagal memuat data admin:", err);
+                showToast('Error', 'Gagal memuat data dari Google Sheets.');
             }
         }
 
@@ -355,11 +370,13 @@
         async function konfirmasiBooking(bookingId, nomorKamar) {
             await window.AppDB.update('booking', bookingId, { status_booking: 'Dikonfirmasi' });
             
-            // Ubah status kamar menjadi Terisi
-            const kamarList = await window.AppDB.list('kamar');
-            const kamar = kamarList.find(k => k.nomor_kamar == nomorKamar);
-            if(kamar) {
-                await window.AppDB.update('kamar', kamar.id, { status: 'Terisi' });
+            // Ubah status kamar menjadi Terisi jika ada
+            if (nomorKamar) {
+                const kamarList = await window.AppDB.list('kamar');
+                const kamar = kamarList.find(k => k.nomor_kamar == nomorKamar);
+                if(kamar) {
+                    await window.AppDB.update('kamar', kamar.id, { status: 'Terisi' });
+                }
             }
 
             showToast('Dikonfirmasi!', 'Booking berhasil disetujui & kamar diset terisi.');
