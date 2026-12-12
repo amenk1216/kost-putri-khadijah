@@ -1,16 +1,12 @@
 /**
  * Konektor Database Universal (window.AppDB) untuk: Landing Page Agensi Digital UMKM
  * Backend Pilihan: google_sheets
- *
- * Fitur:
- * - Di Studio Preview lokal, otomatis menggunakan API live /api/projects/landing-page-agensi-digital-umkm/db/<table>
- * - Jika Google Sheets Web App URL / Supabase dikonfigurasi, otomatis tersambung ke cloud!
  */
 (function (global) {
   const CONFIG = {
     slug: "landing-page-agensi-digital-umkm",
     dbType: "google_sheets",
-    sheetsWebAppUrl: "",
+    sheetsWebAppUrl: "https://script.google.com/macros/s/AKfycbzol6pM_nz5TTJFhBInsWqRZPKFUrgxycy75QmsKMsm33fnBS9g0Kkjm9vxW5lDvwSe_A/exec",
     supabaseUrl: "",
     supabaseAnonKey: "",
   };
@@ -46,13 +42,6 @@
         if (!json.ok) throw new Error(json.error || 'Gagal membaca Google Sheets');
         return json.rows || [];
       }
-      if (CONFIG.dbType === 'supabase' && CONFIG.supabaseUrl && CONFIG.supabaseAnonKey) {
-        const res = await fetch(CONFIG.supabaseUrl + '/rest/v1/' + encodeURIComponent(table) + '?select=*&order=created_at.desc', {
-          headers: { apikey: CONFIG.supabaseAnonKey, Authorization: 'Bearer ' + CONFIG.supabaseAnonKey },
-        });
-        if (!res.ok) throw new Error('Gagal membaca Supabase');
-        return await res.json();
-      }
       const data = await localRequest(table, 'GET');
       return data.rows || [];
     },
@@ -68,21 +57,6 @@
         const json = await res.json();
         if (!json.ok) throw new Error(json.error || 'Gagal menyimpan ke Google Sheets');
         return json.row;
-      }
-      if (CONFIG.dbType === 'supabase' && CONFIG.supabaseUrl && CONFIG.supabaseAnonKey) {
-        const res = await fetch(CONFIG.supabaseUrl + '/rest/v1/' + encodeURIComponent(table), {
-          method: 'POST',
-          headers: {
-            apikey: CONFIG.supabaseAnonKey,
-            Authorization: 'Bearer ' + CONFIG.supabaseAnonKey,
-            'Content-Type': 'application/json',
-            Prefer: 'return=representation',
-          },
-          body: JSON.stringify(record),
-        });
-        if (!res.ok) throw new Error('Gagal menyimpan ke Supabase');
-        const rows = await res.json();
-        return rows[0] || record;
       }
       const data = await localRequest(table, 'POST', '', record);
       return data.row;
