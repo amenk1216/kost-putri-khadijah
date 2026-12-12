@@ -36,19 +36,58 @@
                 </div>
             </a>
             <nav class="nav-links" id="navLinks">
-                <a href="#home">Beranda</a>
-                <a href="#features">Keunggulan</a>
-                <a href="#katalog">Kamar & Harga</a>
-                <a href="#fasilitas">Fasilitas</a>
-                <a href="#lokasi">Lokasi & Peta</a>
-                <a href="admin.html" class="admin-link-btn"><i class="fa-solid fa-lock"></i> Admin</a>
+                <a href="#home" onclick="closeMobileMenu()">Beranda</a>
+                <a href="#features" onclick="closeMobileMenu()">Keunggulan</a>
+                <a href="#katalog" onclick="closeMobileMenu()">Kamar & Harga</a>
+                <a href="#fasilitas" onclick="closeMobileMenu()">Fasilitas</a>
+                <a href="#lokasi" onclick="closeMobileMenu()">Lokasi & Peta</a>
+                <a href="admin.html" class="admin-link-btn" onclick="closeMobileMenu()"><i class="fa-solid fa-lock"></i> Admin</a>
             </nav>
             <div class="nav-cta">
                 <a href="#katalog" class="btn btn-primary"><i class="fa-solid fa-calendar-check"></i> Booking Kamar</a>
             </div>
-            <button class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Toggle Menu">
+            <button class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Toggle Menu" type="button">
                 <i class="fa-solid fa-bars" id="mobileMenuIcon"></i>
             </button>
+            <script>
+                document.addEventListener('DOMContentLoaded', () => {
+                    const btn = document.getElementById('mobileMenuBtn');
+                    const nav = document.getElementById('navLinks');
+                    const icon = document.getElementById('mobileMenuIcon');
+                    
+                    if(btn && nav) {
+                        btn.addEventListener('click', (e) => {
+                            e.stopPropagation();
+                            nav.classList.toggle('active');
+                            if(nav.classList.contains('active')) {
+                                icon.classList.remove('fa-bars');
+                                icon.classList.add('fa-xmark');
+                            } else {
+                                icon.classList.remove('fa-xmark');
+                                icon.classList.add('fa-bars');
+                            }
+                        });
+
+                        // Tutup menu jika klik di luar navbar
+                        document.addEventListener('click', (e) => {
+                            if (!nav.contains(e.target) && !btn.contains(e.target)) {
+                                nav.classList.remove('active');
+                                icon.classList.remove('fa-xmark');
+                                icon.classList.add('fa-bars');
+                            }
+                        });
+                    }
+                });
+                function closeMobileMenu() {
+                    const nav = document.getElementById('navLinks');
+                    const icon = document.getElementById('mobileMenuIcon');
+                    if(nav) nav.classList.remove('active');
+                    if(icon) {
+                        icon.classList.remove('fa-xmark');
+                        icon.classList.add('fa-bars');
+                    }
+                }
+            </script>
         </div>
     </header>
 
