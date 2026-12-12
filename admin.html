@@ -13,7 +13,7 @@
         .admin-sidebar { width: 280px; background: var(--emerald-900); color: var(--white); padding: 30px; display: flex; flex-direction: column; justify-content: space-between; }
         .admin-main { flex: 1; padding: 40px; overflow-y: auto; }
         .sidebar-menu { display: flex; flex-direction: column; gap: 8px; margin-top: 40px; }
-        .sidebar-link { display: flex; align-items: center; gap: 14px; padding: 14px 20px; border-radius: var(--radius-md); font-weight: 600; color: #94a3b8; transition: var(--transition); cursor: pointer; text-decoration: none; }
+        .sidebar-link { display: flex; align-items: center; gap: 14px; padding: 14px 20px; border-radius: var(--radius-md); font-weight: 600; color: #94a3b8; transition: var(--transition); cursor: pointer; }
         .sidebar-link:hover, .sidebar-link.active { background: rgba(255, 255, 255, 0.1); color: var(--white); }
         .sidebar-link i { color: var(--gold-500); }
         .admin-header-flex { display: flex; justify-content: space-between; align-items: center; margin-bottom: 40px; background: var(--white); padding: 24px 30px; border-radius: var(--radius-lg); box-shadow: var(--shadow-sm); }
@@ -28,59 +28,15 @@
         .data-table th, .data-table td { padding: 16px 20px; border-bottom: 1px solid #e2e8f0; font-size: 0.95rem; }
         .data-table th { background: var(--bg-light); color: var(--emerald-900); font-weight: 700; }
         .data-table td { color: var(--slate); }
-        .badge-status { padding: 6px 14px; border-radius: var(--radius-full); font-weight: 700; font-size: 0.75rem; text-transform: uppercase; display: inline-block; }
+        .badge-status { padding: 6px 14px; border-radius: var(--radius-full); font-weight: 700; font-size: 0.75rem; text-transform: uppercase; }
         .badge-pending { background: #fef3c7; color: #d97706; }
         .badge-confirmed { background: var(--emerald-100); color: var(--emerald-700); }
-        .action-btns { display: flex; gap: 8px; flex-wrap: wrap; }
-
-        /* Login Overlay */
-        #loginOverlay {
-            position: fixed; inset: 0; background: rgba(15, 23, 42, 0.85); z-index: 9999;
-            display: flex; align-items: center; justify-content: center; backdrop-filter: blur(8px);
-            transition: opacity 0.3s ease;
-        }
-        .login-card {
-            background: white; width: 100%; max-width: 420px; padding: 40px;
-            border-radius: var(--radius-xl); box-shadow: var(--shadow-lg); text-align: center;
-        }
-        .login-logo {
-            width: 70px; height: 70px; background: var(--emerald-100); color: var(--emerald-800);
-            border-radius: 50%; display: flex; align-items: center; justify-content: center;
-            font-size: 2rem; margin: 0 auto 20px;
-        }
+        .action-btns { display: flex; gap: 8px; }
     </style>
 </head>
 <body class="admin-body">
 
-    <!-- LOGIN MODAL / OVERLAY -->
-    <div id="loginOverlay">
-        <div class="login-card">
-            <div class="login-logo"><i class="fa-solid fa-lock"></i></div>
-            <h2 style="color: var(--emerald-900); margin-bottom: 8px;">Admin Login</h2>
-            <p style="color: var(--slate); font-size: 0.9rem; margin-bottom: 24px;">Masukkan username & password untuk masuk ke dashboard Kost Khadijah.</p>
-            <form id="loginForm" onsubmit="handleLogin(event)">
-                <div class="form-group" style="text-align: left; margin-bottom: 16px;">
-                    <label style="font-weight: 600; font-size: 0.85rem; color: var(--emerald-900); display: block; margin-bottom: 6px;">Username</label>
-                    <input type="text" id="loginUsername" required placeholder="Contoh: admin" style="width: 100%; padding: 12px; border: 1px solid #cbd5e1; border-radius: var(--radius-md);">
-                </div>
-                <div class="form-group" style="text-align: left; margin-bottom: 24px;">
-                    <label style="font-weight: 600; font-size: 0.85rem; color: var(--emerald-900); display: block; margin-bottom: 6px;">Password</label>
-                    <input type="password" id="loginPassword" required placeholder="Contoh: khadijah2026" style="width: 100%; padding: 12px; border: 1px solid #cbd5e1; border-radius: var(--radius-md);">
-                </div>
-                <div id="loginError" style="color: #ef4444; font-size: 0.85rem; margin-bottom: 16px; display: none;">Username atau password salah!</div>
-                <button type="submit" class="btn btn-primary btn-block btn-lg" style="width: 100%;">Masuk Dashboard</button>
-                <div style="margin-top: 16px;">
-                    <a href="index.html" style="font-size: 0.85rem; color: var(--slate); text-decoration: none;"><i class="fa-solid fa-arrow-left"></i> Kembali ke Beranda</a>
-                </div>
-            </form>
-            <div style="margin-top: 20px; font-size: 0.75rem; color: #94a3b8; border-top: 1px solid #e2e8f0; padding-top: 12px;">
-                Default Username: <strong>admin</strong> | Password: <strong>khadijah123</strong>
-            </div>
-        </div>
-    </div>
-
-    <!-- MAIN ADMIN CONTENT -->
-    <div class="admin-layout" id="adminContentWrapper" style="display: none;">
+    <div class="admin-layout">
         <!-- Sidebar -->
         <aside class="admin-sidebar">
             <div>
@@ -93,12 +49,12 @@
                 </div>
                 <div class="sidebar-menu">
                     <a href="#" class="sidebar-link active" onclick="switchTab('kamarTab', event)"><i class="fa-solid fa-door-open"></i> Kelola Kamar</a>
-                    <a href="#" class="sidebar-link" onclick="switchTab('bookingTab', event)"><i class="fa-solid fa-calendar-check"></i> Daftar Booking (<span id="badgeBookingCount">0</span>)</a>
+                    <a href="#" class="sidebar-link" onclick="switchTab('bookingTab', event)"><i class="fa-solid fa-calendar-check"></i> Daftar Booking</a>
                     <a href="index.html" class="sidebar-link"><i class="fa-solid fa-arrow-left"></i> Kembali ke Website</a>
                 </div>
             </div>
             <div>
-                <button onclick="handleLogout()" class="btn btn-outline btn-block btn-sm" style="color:white; border-color:rgba(255,255,255,0.3);"><i class="fa-solid fa-right-from-bracket"></i> Keluar Admin</button>
+                <a href="index.html" class="btn btn-outline btn-block btn-sm"><i class="fa-solid fa-right-from-bracket"></i> Keluar Admin</a>
             </div>
         </aside>
 
@@ -109,10 +65,7 @@
                     <span class="badge-subtitle">Panel Pengelola</span>
                     <h1>Dashboard Kost Putri Khadijah</h1>
                 </div>
-                <div style="display: flex; align-items: center; gap: 15px;">
-                    <button class="btn btn-outline btn-sm" onclick="loadAdminData()"><i class="fa-solid fa-rotate"></i> Segarkan Data</button>
-                    <div id="currentAdminTime" style="font-weight: 600; color: var(--slate);"></div>
-                </div>
+                <div id="currentAdminTime" style="font-weight: 600; color: var(--slate);"></div>
             </div>
 
             <!-- Stats Overview -->
@@ -160,7 +113,7 @@
                                 </tr>
                             </thead>
                             <tbody id="adminKamarTableBody">
-                                <tr><td colspan="6" class="text-center py-4">Memuat data kamar...</td></tr>
+                                <!-- Dinamis -->
                             </tbody>
                         </table>
                     </div>
@@ -188,7 +141,7 @@
                                 </tr>
                             </thead>
                             <tbody id="adminBookingTableBody">
-                                <tr><td colspan="8" class="text-center py-4">Memuat data booking...</td></tr>
+                                <!-- Dinamis -->
                             </tbody>
                         </table>
                     </div>
@@ -265,46 +218,6 @@
         // Set real-time clock
         document.getElementById('currentAdminTime').innerText = new Date().toLocaleDateString('id-ID', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
 
-        // Authentication Check
-        const ADMIN_USER = "admin";
-        const ADMIN_PASS = "khadijah123";
-
-        function checkLoginSession() {
-            const isAuth = sessionStorage.getItem('khadijah_admin_auth');
-            if (isAuth === 'true') {
-                document.getElementById('loginOverlay').style.display = 'none';
-                document.getElementById('adminContentWrapper').style.display = 'flex';
-                loadAdminData();
-            } else {
-                document.getElementById('loginOverlay').style.display = 'flex';
-                document.getElementById('adminContentWrapper').style.display = 'none';
-            }
-        }
-
-        function handleLogin(e) {
-            e.preventDefault();
-            const u = document.getElementById('loginUsername').value.trim();
-            const p = document.getElementById('loginPassword').value.trim();
-            const errEl = document.getElementById('loginError');
-
-            if (u === ADMIN_USER && p === ADMIN_PASS) {
-                sessionStorage.setItem('khadijah_admin_auth', 'true');
-                errEl.style.display = 'none';
-                checkLoginSession();
-                showToast('Selamat Datang', 'Login admin berhasil!');
-            } else {
-                errEl.style.display = 'block';
-            }
-        }
-
-        function handleLogout() {
-            sessionStorage.removeItem('khadijah_admin_auth');
-            checkLoginSession();
-        }
-
-        // Run auth check on load
-        checkLoginSession();
-
         function switchTab(tabId, event) {
             if(event) event.preventDefault();
             document.querySelectorAll('.admin-tab-content').forEach(el => el.style.display = 'none');
@@ -323,74 +236,60 @@
 
         async function loadAdminData() {
             try {
-                const kamarList = await window.AppDB.list('kamar').catch(() => []);
-                const bookingList = await window.AppDB.list('booking').catch(() => []);
+                const kamarList = await window.AppDB.list('kamar');
+                const bookingList = await window.AppDB.list('booking');
 
                 // Stats
                 document.getElementById('statTotalKamar').innerText = kamarList.length;
-                document.getElementById('statKamarTersedia').innerText = kamarList.filter(k => (k.status || '').toLowerCase() === 'tersedia').length;
-                document.getElementById('statBookingPending').innerText = bookingList.filter(b => (b.status_booking || b.status || '').toLowerCase() === 'pending').length;
-                document.getElementById('badgeBookingCount').innerText = bookingList.length;
+                document.getElementById('statKamarTersedia').innerText = kamarList.filter(k => k.status === 'Tersedia').length;
+                document.getElementById('statBookingPending').innerText = bookingList.filter(b => b.status_booking === 'Pending').length;
 
                 // Render Kamar Table
                 const kamarTbody = document.getElementById('adminKamarTableBody');
-                if (!kamarList || kamarList.length === 0) {
-                    kamarTbody.innerHTML = `<tr><td colspan="6" class="text-center py-4 text-gray-500">Belum ada data kamar.</td></tr>`;
-                } else {
-                    kamarTbody.innerHTML = kamarList.map(k => `
-                        <tr>
-                            <td><strong>${k.nomor_kamar || '-'}</strong></td>
-                            <td>${k.tipe || '-'}</td>
-                            <td>Rp ${Number(k.harga || 0).toLocaleString('id-ID')}</td>
-                            <td><span class="badge-status ${(k.status || '').toLowerCase() === 'tersedia' ? 'badge-confirmed' : 'badge-pending'}">${k.status || 'Tersedia'}</span></td>
-                            <td>${k.fasilitas || '-'}</td>
-                            <td>
-                                <div class="action-btns">
-                                    <button class="btn btn-sm btn-outline" style="border-color:#cbd5e1; color:var(--dark);" onclick="editKamar('${k.id}')"><i class="fa-solid fa-pen"></i></button>
-                                    <button class="btn btn-sm btn-outline" style="border-color:#ef4444; color:#ef4444;" onclick="deleteKamar('${k.id}')"><i class="fa-solid fa-trash"></i></button>
-                                </div>
-                            </td>
-                        </tr>
-                    `).join('');
-                }
+                kamarTbody.innerHTML = '';
+                kamarList.forEach(k => {
+                    const tr = document.createElement('tr');
+                    tr.innerHTML = `
+                        <td><strong>${k.nomor_kamar}</strong></td>
+                        <td>${k.tipe}</td>
+                        <td>Rp ${Number(k.harga).toLocaleString('id-ID')}</td>
+                        <td><span class="badge-status ${k.status === 'Tersedia' ? 'badge-confirmed' : 'badge-pending'}">${k.status}</span></td>
+                        <td>${k.fasilitas}</td>
+                        <td>
+                            <div class="action-btns">
+                                <button class="btn btn-sm btn-outline" style="border-color:#cbd5e1; color:var(--dark);" onclick="editKamar('${k.id}')"><i class="fa-solid fa-pen"></i></button>
+                                <button class="btn btn-sm btn-outline" style="border-color:#ef4444; color:#ef4444;" onclick="deleteKamar('${k.id}')"><i class="fa-solid fa-trash"></i></button>
+                            </div>
+                        </td>
+                    `;
+                    kamarTbody.appendChild(tr);
+                });
 
                 // Render Booking Table
                 const bookingTbody = document.getElementById('adminBookingTableBody');
-                if (!bookingList || bookingList.length === 0) {
-                    bookingTbody.innerHTML = `<tr><td colspan="8" class="text-center py-4 text-gray-500">Belum ada data booking masuk.</td></tr>`;
-                } else {
-                    bookingTbody.innerHTML = bookingList.map(b => {
-                        const nama = b.nama_pemesan || b.nama || '-';
-                        const wa = (b.whatsapp || b.phone || '').replace(/^0+/, '');
-                        const kamar = b.kamar_dipesan || b.kamar || '-';
-                        const mulai = b.tanggal_mulai || b.tanggal || '-';
-                        const durasi = b.durasi_bulan || b.durasi || 1;
-                        const biaya = Number(b.total_biaya || b.biaya || 0);
-                        const status = b.status_booking || b.status || 'Pending';
-                        const isConfirmed = status.toLowerCase() === 'dikonfirmasi' || status.toLowerCase() === 'confirmed';
-
-                        return `
-                            <tr>
-                                <td><strong>${nama}</strong></td>
-                                <td>${wa ? `<a href="https://wa.me/62${wa}" target="_blank" class="text-success"><i class="fa-brands fa-whatsapp"></i> 0${wa}</a>` : '-'}</td>
-                                <td>Kamar ${kamar}</td>
-                                <td>${mulai}</td>
-                                <td>${durasi} Bulan</td>
-                                <td><strong>Rp ${biaya.toLocaleString('id-ID')}</strong></td>
-                                <td><span class="badge-status ${isConfirmed ? 'badge-confirmed' : 'badge-pending'}">${status}</span></td>
-                                <td>
-                                    <div class="action-btns">
-                                        ${!isConfirmed ? `<button class="btn btn-sm btn-primary" onclick="konfirmasiBooking('${b.id}', '${kamar}')"><i class="fa-solid fa-check"></i> Konfirmasi</button>` : ''}
-                                        <button class="btn btn-sm btn-outline" style="border-color:#ef4444; color:#ef4444;" onclick="deleteBooking('${b.id}')"><i class="fa-solid fa-trash"></i></button>
-                                    </div>
-                                </td>
-                            </tr>
-                        `;
-                    }).join('');
-                }
+                bookingTbody.innerHTML = '';
+                bookingList.forEach(b => {
+                    const tr = document.createElement('tr');
+                    tr.innerHTML = `
+                        <td><strong>${b.nama_pemesan}</strong></td>
+                        <td><a href="https://wa.me/62${b.whatsapp.replace(/^0+/, '')}" target="_blank" class="text-success"><i class="fa-brands fa-whatsapp"></i> ${b.whatsapp}</a></td>
+                        <td>Kamar ${b.kamar_dipesan}</td>
+                        <td>${b.tanggal_mulai}</td>
+                        <td>${b.durasi_bulan} Bulan</td>
+                        <td><strong>Rp ${Number(b.total_biaya).toLocaleString('id-ID')}</strong></td>
+                        <td><span class="badge-status ${b.status_booking === 'Dikonfirmasi' ? 'badge-confirmed' : 'badge-pending'}">${b.status_booking}</span></td>
+                        <td>
+                            <div class="action-btns">
+                                ${b.status_booking === 'Pending' ? `<button class="btn btn-sm btn-primary" onclick="konfirmasiBooking('${b.id}', '${b.kamar_dipesan}')"><i class="fa-solid fa-check"></i> Konfirmasi</button>` : ''}
+                                <button class="btn btn-sm btn-outline" style="border-color:#ef4444; color:#ef4444;" onclick="deleteBooking('${b.id}')"><i class="fa-solid fa-trash"></i></button>
+                            </div>
+                        </td>
+                    `;
+                    bookingTbody.appendChild(tr);
+                });
 
             } catch(err) {
-                console.error("Gagal load admin data:", err);
+                console.error(err);
             }
         }
 
@@ -456,7 +355,7 @@
         async function konfirmasiBooking(bookingId, nomorKamar) {
             await window.AppDB.update('booking', bookingId, { status_booking: 'Dikonfirmasi' });
             
-            // Ubah status kamar menjadi Terisi jika ada
+            // Ubah status kamar menjadi Terisi
             const kamarList = await window.AppDB.list('kamar');
             const kamar = kamarList.find(k => k.nomor_kamar == nomorKamar);
             if(kamar) {
@@ -474,6 +373,9 @@
                 loadAdminData();
             }
         }
+
+        // Init Load
+        loadAdminData();
     </script>
 </body>
 </html>
