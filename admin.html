@@ -1,381 +1,374 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Admin Dashboard | Kost Putri Khadijah</title>
-    <link rel="stylesheet" href="styles.css">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
-    <style>
-        .admin-body { background-color: var(--bg-light); }
-        .admin-layout { display: flex; min-height: 100vh; }
-        .admin-sidebar { width: 280px; background: var(--emerald-900); color: var(--white); padding: 30px; display: flex; flex-direction: column; justify-content: space-between; }
-        .admin-main { flex: 1; padding: 40px; overflow-y: auto; }
-        .sidebar-menu { display: flex; flex-direction: column; gap: 8px; margin-top: 40px; }
-        .sidebar-link { display: flex; align-items: center; gap: 14px; padding: 14px 20px; border-radius: var(--radius-md); font-weight: 600; color: #94a3b8; transition: var(--transition); cursor: pointer; }
-        .sidebar-link:hover, .sidebar-link.active { background: rgba(255, 255, 255, 0.1); color: var(--white); }
-        .sidebar-link i { color: var(--gold-500); }
-        .admin-header-flex { display: flex; justify-content: space-between; align-items: center; margin-bottom: 40px; background: var(--white); padding: 24px 30px; border-radius: var(--radius-lg); box-shadow: var(--shadow-sm); }
-        .stats-grid-admin { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 24px; margin-bottom: 40px; }
-        .stat-card-admin { background: var(--white); padding: 24px; border-radius: var(--radius-lg); box-shadow: var(--shadow-sm); border: 1px solid #e2e8f0; display: flex; align-items: center; gap: 20px; }
-        .stat-icon { width: 60px; height: 60px; background: var(--emerald-50); color: var(--emerald-700); border-radius: var(--radius-md); display: flex; align-items: center; justify-content: center; font-size: 1.5rem; }
-        .stat-info h4 { color: var(--slate); font-size: 0.85rem; font-weight: 600; margin-bottom: 4px; }
-        .stat-info h2 { color: var(--emerald-900); font-size: 1.8rem; font-weight: 800; }
-        .admin-section-card { background: var(--white); border-radius: var(--radius-lg); padding: 30px; box-shadow: var(--shadow-sm); border: 1px solid #e2e8f0; margin-bottom: 30px; }
-        .table-responsive { width: 100%; overflow-x: auto; }
-        .data-table { width: 100%; border-collapse: collapse; text-align: left; }
-        .data-table th, .data-table td { padding: 16px 20px; border-bottom: 1px solid #e2e8f0; font-size: 0.95rem; }
-        .data-table th { background: var(--bg-light); color: var(--emerald-900); font-weight: 700; }
-        .data-table td { color: var(--slate); }
-        .badge-status { padding: 6px 14px; border-radius: var(--radius-full); font-weight: 700; font-size: 0.75rem; text-transform: uppercase; }
-        .badge-pending { background: #fef3c7; color: #d97706; }
-        .badge-confirmed { background: var(--emerald-100); color: var(--emerald-700); }
-        .action-btns { display: flex; gap: 8px; }
-    </style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Dashboard - Kost Putri Khadijah</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="styles.css">
 </head>
-<body class="admin-body">
+<body class="bg-slate-50 font-sans text-slate-800 antialiased">
 
-    <div class="admin-layout">
-        <!-- Sidebar -->
-        <aside class="admin-sidebar">
-            <div>
-                <div class="logo">
-                    <div class="logo-icon"><i class="fa-solid fa-mosque"></i></div>
-                    <div class="logo-text">
-                        <span class="brand-name" style="color:white;">Khadijah</span>
-                        <span class="brand-sub">Admin Dashboard</span>
-                    </div>
-                </div>
-                <div class="sidebar-menu">
-                    <a href="#" class="sidebar-link active" onclick="switchTab('kamarTab', event)"><i class="fa-solid fa-door-open"></i> Kelola Kamar</a>
-                    <a href="#" class="sidebar-link" onclick="switchTab('bookingTab', event)"><i class="fa-solid fa-calendar-check"></i> Daftar Booking</a>
-                    <a href="index.html" class="sidebar-link"><i class="fa-solid fa-arrow-left"></i> Kembali ke Website</a>
-                </div>
-            </div>
-            <div>
-                <a href="index.html" class="btn btn-outline btn-block btn-sm"><i class="fa-solid fa-right-from-bracket"></i> Keluar Admin</a>
-            </div>
-        </aside>
-
-        <!-- Main Content -->
-        <main class="admin-main">
-            <div class="admin-header-flex">
-                <div>
-                    <span class="badge-subtitle">Panel Pengelola</span>
-                    <h1>Dashboard Kost Putri Khadijah</h1>
-                </div>
-                <div id="currentAdminTime" style="font-weight: 600; color: var(--slate);"></div>
-            </div>
-
-            <!-- Stats Overview -->
-            <div class="stats-grid-admin">
-                <div class="stat-card-admin">
-                    <div class="stat-icon"><i class="fa-solid fa-door-closed"></i></div>
-                    <div class="stat-info">
-                        <h4>Total Kamar</h4>
-                        <h2 id="statTotalKamar">0</h2>
-                    </div>
-                </div>
-                <div class="stat-card-admin">
-                    <div class="stat-icon" style="background: var(--emerald-100); color: var(--emerald-700);"><i class="fa-solid fa-circle-check"></i></div>
-                    <div class="stat-info">
-                        <h4>Kamar Tersedia</h4>
-                        <h2 id="statKamarTersedia">0</h2>
-                    </div>
-                </div>
-                <div class="stat-card-admin">
-                    <div class="stat-icon" style="background: #fef3c7; color: var(--gold-600);"><i class="fa-solid fa-clock"></i></div>
-                    <div class="stat-info">
-                        <h4>Booking Pending</h4>
-                        <h2 id="statBookingPending">0</h2>
-                    </div>
-                </div>
-            </div>
-
-            <!-- TAB 1: KELOLA KAMAR -->
-            <div id="kamarTab" class="admin-tab-content">
-                <div class="admin-section-card">
-                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px;">
-                        <h3>Daftar Kamar Kost Putri Khadijah</h3>
-                        <button class="btn btn-primary btn-sm" onclick="openTambahKamarModal()"><i class="fa-solid fa-plus"></i> Tambah Kamar Baru</button>
-                    </div>
-                    <div class="table-responsive">
-                        <table class="data-table">
-                            <thead>
-                                <tr>
-                                    <th>Nomor</th>
-                                    <th>Tipe</th>
-                                    <th>Harga / Bulan</th>
-                                    <th>Status</th>
-                                    <th>Fasilitas</th>
-                                    <th>Aksi</th>
-                                </tr>
-                            </thead>
-                            <tbody id="adminKamarTableBody">
-                                <!-- Dinamis -->
-                            </tbody>
-                        </table>
-                    </div>
-                </div>
-            </div>
-
-            <!-- TAB 2: DAFTAR BOOKING -->
-            <div id="bookingTab" class="admin-tab-content" style="display: none;">
-                <div class="admin-section-card">
-                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px;">
-                        <h3>Daftar Reservasi / Booking Masuk</h3>
-                    </div>
-                    <div class="table-responsive">
-                        <table class="data-table">
-                            <thead>
-                                <tr>
-                                    <th>Pemesan</th>
-                                    <th>WhatsApp</th>
-                                    <th>Kamar</th>
-                                    <th>Mulai Masuk</th>
-                                    <th>Durasi</th>
-                                    <th>Total Biaya</th>
-                                    <th>Status</th>
-                                    <th>Aksi</th>
-                                </tr>
-                            </thead>
-                            <tbody id="adminBookingTableBody">
-                                <!-- Dinamis -->
-                            </tbody>
-                        </table>
-                    </div>
-                </div>
-            </div>
-        </main>
-    </div>
-
-    <!-- Modal Tambah/Edit Kamar -->
-    <div class="modal" id="kamarModal">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h3 id="modalKamarTitle">Tambah Kamar Baru</h3>
-                <button class="close-modal" onclick="closeKamarModal()">&times;</button>
-            </div>
-            <div class="modal-body">
-                <form id="kamarForm">
-                    <input type="hidden" id="editKamarId">
-                    <div class="form-group">
-                        <label>Nomor Kamar</label>
-                        <input type="text" id="inputNomorKamar" required placeholder="Contoh: 101">
-                    </div>
-                    <div class="form-row">
-                        <div class="form-group">
-                            <label>Tipe Kamar</label>
-                            <select id="inputTipeKamar" required>
-                                <option value="Standard">Standard</option>
-                                <option value="Deluxe">Deluxe</option>
-                                <option value="VIP">VIP</option>
-                            </select>
-                        </div>
-                        <div class="form-group">
-                            <label>Harga per Bulan (Rp)</label>
-                            <input type="number" id="inputHargaKamar" required placeholder="Contoh: 1250000">
-                        </div>
-                    </div>
-                    <div class="form-group">
-                        <label>Status Ketersediaan</label>
-                        <select id="inputStatusKamar" required>
-                            <option value="Tersedia">Tersedia</option>
-                            <option value="Terisi">Terisi</option>
-                        </select>
-                    </div>
-                    <div class="form-group">
-                        <label>Fasilitas (Pisahkan dengan koma)</label>
-                        <input type="text" id="inputFasilitasKamar" required placeholder="AC, Kasur, Lemari, Kamar Mandi Luar">
-                    </div>
-                    <div class="form-group">
-                        <label>URL Foto Kamar</label>
-                        <input type="url" id="inputFotoKamar" required placeholder="https://images.unsplash.com/...">
-                    </div>
-                    <div class="form-group">
-                        <label>Deskripsi Singkat</label>
-                        <textarea id="inputDeskripsiKamar" rows="3" required placeholder="Deskripsi kenyamanan kamar..."></textarea>
-                    </div>
-                    <button type="submit" class="btn btn-primary btn-block btn-lg">Simpan Kamar</button>
-                </form>
-            </div>
+  <!-- Header / Navbar -->
+  <header class="bg-indigo-900 text-white shadow-md sticky top-0 z-50">
+    <div class="max-w-7xl mx-auto px-4 py-4 flex justify-between items-center">
+      <div class="flex items-center space-x-3">
+        <div class="bg-amber-400 text-indigo-900 p-2 rounded-lg font-bold text-lg">
+          <i class="fa-solid fa-hotel"></i>
         </div>
-    </div>
-
-    <!-- Toast Notification -->
-    <div class="toast" id="toastNotification">
-        <i class="fa-solid fa-circle-check"></i>
-        <div class="toast-text">
-            <h4 id="toastTitle">Berhasil!</h4>
-            <p id="toastMessage">Data berhasil diperbarui.</p>
+        <div>
+          <h1 class="text-lg font-bold">Admin Kost Putri Khadijah</h1>
+          <p class="text-xs text-indigo-200">Panel Pengelolaan Data & Google Sheets Sync</p>
         </div>
+      </div>
+      <div class="flex items-center space-x-3">
+        <a href="index.html" class="text-sm bg-indigo-800 hover:bg-indigo-700 px-3 py-2 rounded-lg transition">
+          <i class="fa-solid fa-globe mr-1"></i> Lihat Website
+        </a>
+        <button onclick="refreshData()" class="text-sm bg-amber-500 hover:bg-amber-600 text-indigo-950 font-semibold px-3 py-2 rounded-lg transition">
+          <i class="fa-solid fa-rotate mr-1"></i> Segarkan Data
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Container -->
+  <main class="max-w-7xl mx-auto px-4 py-8 space-y-8">
+
+    <!-- Status Banner -->
+    <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200 flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+      <div>
+        <h2 class="text-xl font-bold text-slate-900">Selamat Datang, Admin!</h2>
+        <p class="text-sm text-slate-500">Kelola daftar kamar dan konfirmasi pemesanan kos langsung dari panel ini.</p>
+      </div>
+      <div class="flex items-center space-x-2 text-xs bg-emerald-50 text-emerald-700 px-3 py-1.5 rounded-full border border-emerald-200 font-medium">
+        <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+        <span>Terhubung ke Google Sheets</span>
+      </div>
     </div>
 
-    <!-- DB Client & Admin JS -->
-    <script src="db-client.js"></script>
-    <script>
-        // Set real-time clock
-        document.getElementById('currentAdminTime').innerText = new Date().toLocaleDateString('id-ID', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+    <!-- Tab Navigation -->
+    <div class="flex border-b border-slate-200 space-x-8">
+      <button onclick="switchTab('booking')" id="tabBtnBooking" class="pb-3 font-semibold text-indigo-600 border-b-2 border-indigo-600 text-sm transition">
+        <i class="fa-solid fa-calendar-check mr-2"></i> Daftar Booking Masuk
+      </button>
+      <button onclick="switchTab('kamar')" id="tabBtnKamar" class="pb-3 font-medium text-slate-500 hover:text-slate-800 text-sm transition">
+        <i class="fa-solid fa-door-open mr-2"></i> Kelola Kamar & Harga
+      </button>
+    </div>
 
-        function switchTab(tabId, event) {
-            if(event) event.preventDefault();
-            document.querySelectorAll('.admin-tab-content').forEach(el => el.style.display = 'none');
-            document.getElementById(tabId).style.display = 'block';
-            document.querySelectorAll('.sidebar-link').forEach(el => el.classList.remove('active'));
-            if(event && event.currentTarget) event.currentTarget.classList.add('active');
+    <!-- TAB 1: BOOKING -->
+    <section id="tabBooking" class="space-y-4">
+      <div class="flex justify-between items-center">
+        <h3 class="text-lg font-bold text-slate-800">Daftar Pemesanan Kamar</h3>
+        <span class="text-xs text-slate-500">Data tersinkronisasi otomatis dengan Google Sheets</span>
+      </div>
+
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-slate-100 text-slate-600 text-xs uppercase tracking-wider">
+                <th class="px-4 py-3 font-semibold">No</th>
+                <th class="px-4 py-3 font-semibold">Nama Pemesan</th>
+                <th class="px-4 py-3 font-semibold">WhatsApp</th>
+                <th class="px-4 py-3 font-semibold">Kamar</th>
+                <th class="px-4 py-3 font-semibold">Mulai / Durasi</th>
+                <th class="px-4 py-3 font-semibold">Total Biaya</th>
+                <th class="px-4 py-3 font-semibold">Status</th>
+                <th class="px-4 py-3 font-semibold">Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="bookingTableBody" class="divide-y divide-slate-100 text-sm">
+              <tr>
+                <td colspan="8" class="text-center py-8 text-slate-400">
+                  <i class="fa-solid fa-spinner fa-spin mr-2"></i> Memuat data booking dari Google Sheets...
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: KAMAR -->
+    <section id="tabKamar" class="space-y-4 hidden">
+      <div class="flex justify-between items-center">
+        <h3 class="text-lg font-bold text-slate-800">Daftar Kamar Kost</h3>
+        <button onclick="openAddKamarModal()" class="text-xs bg-indigo-600 hover:bg-indigo-700 text-white font-medium px-3 py-2 rounded-lg transition">
+          <i class="fa-solid fa-plus mr-1"></i> Tambah Kamar Baru
+        </button>
+      </div>
+
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-slate-100 text-slate-600 text-xs uppercase tracking-wider">
+                <th class="px-4 py-3 font-semibold">No Kamar</th>
+                <th class="px-4 py-3 font-semibold">Tipe</th>
+                <th class="px-4 py-3 font-semibold">Harga / Bulan</th>
+                <th class="px-4 py-3 font-semibold">Fasilitas</th>
+                <th class="px-4 py-3 font-semibold">Status</th>
+                <th class="px-4 py-3 font-semibold">Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="kamarTableBody" class="divide-y divide-slate-100 text-sm">
+              <tr>
+                <td colspan="6" class="text-center py-8 text-slate-400">
+                  <i class="fa-solid fa-spinner fa-spin mr-2"></i> Memuat data kamar...
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Modal Tambah/Edit Kamar -->
+  <div id="kamarModal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 flex items-center justify-center hidden p-4">
+    <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-xl space-y-4">
+      <div class="flex justify-between items-center border-b pb-3">
+        <h3 id="modalTitle" class="font-bold text-slate-800 text-lg">Tambah Kamar Baru</h3>
+        <button onclick="closeKamarModal()" class="text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark text-lg"></i></button>
+      </div>
+      <form id="kamarForm" onsubmit="saveKamar(event)" class="space-y-4 text-sm">
+        <input type="hidden" id="editKamarId">
+        <div>
+          <label class="block font-medium text-slate-700 mb-1">Nomor Kamar</label>
+          <input type="text" id="nomor_kamar" required class="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none" placeholder="Contoh: A-01">
+        </div>
+        <div>
+          <label class="block font-medium text-slate-700 mb-1">Tipe Kamar</label>
+          <input type="text" id="tipe_kamar" required class="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none" placeholder="Contoh: Standar Putri / Deluxe">
+        </div>
+        <div class="grid grid-cols-2 gap-4">
+          <div>
+            <label class="block font-medium text-slate-700 mb-1">Harga (Rp/bulan)</label>
+            <input type="number" id="harga_kamar" required class="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none" placeholder="Contoh: 1200000">
+          </div>
+          <div>
+            <label class="block font-medium text-slate-700 mb-1">Status</label>
+            <select id="status_kamar" class="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none">
+              <option value="Tersedia">Tersedia</option>
+              <option value="Terisi">Terisi</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label class="block font-medium text-slate-700 mb-1">Fasilitas</label>
+          <input type="text" id="fasilitas_kamar" required class="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none" placeholder="Kasur, Lemari, WiFi, Kamar Mandi Dalam">
+        </div>
+        <div>
+          <label class="block font-medium text-slate-700 mb-1">URL Foto (Opsional)</label>
+          <input type="text" id="foto_kamar" class="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none" placeholder="https://images.unsplash.com/...">
+        </div>
+        <div class="flex justify-end space-x-3 pt-4 border-t">
+          <button type="button" onclick="closeKamarModal()" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg font-medium">Batal</button>
+          <button type="submit" class="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg font-medium">Simpan Kamar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- DB Client & Admin JS -->
+  <script src="db-client.js"></script>
+  <script>
+    function switchTab(tab) {
+      const btnBooking = document.getElementById('tabBtnBooking');
+      const btnKamar = document.getElementById('tabBtnKamar');
+      const secBooking = document.getElementById('tabBooking');
+      const secKamar = document.getElementById('tabKamar');
+
+      if (tab === 'booking') {
+        btnBooking.className = "pb-3 font-semibold text-indigo-600 border-b-2 border-indigo-600 text-sm transition";
+        btnKamar.className = "pb-3 font-medium text-slate-500 hover:text-slate-800 text-sm transition";
+        secBooking.classList.remove('hidden');
+        secKamar.classList.add('hidden');
+        loadBookingData();
+      } else {
+        btnKamar.className = "pb-3 font-semibold text-indigo-600 border-b-2 border-indigo-600 text-sm transition";
+        btnBooking.className = "pb-3 font-medium text-slate-500 hover:text-slate-800 text-sm transition";
+        secKamar.classList.remove('hidden');
+        secBooking.classList.add('hidden');
+        loadKamarData();
+      }
+    }
+
+    async function refreshData() {
+      const activeTab = document.getElementById('tabBooking').classList.contains('hidden') ? 'kamar' : 'booking';
+      if (activeTab === 'booking') {
+        await loadBookingData();
+      } else {
+        await loadKamarData();
+      }
+      alert('Data berhasil disีกarkan dari Google Sheets!');
+    }
+
+    async function loadBookingData() {
+      try {
+        const tbody = document.getElementById('bookingTableBody');
+        tbody.innerHTML = `<tr><td colspan="8" class="text-center py-8 text-slate-400"><i class="fa-solid fa-spinner fa-spin mr-2"></i> Memuat data booking...</td></tr>`;
+        
+        const rows = await window.AppDB.list('booking');
+        if (!rows || rows.length === 0) {
+          tbody.innerHTML = `<tr><td colspan="8" class="text-center py-8 text-slate-500">Belum ada data booking masuk.</td></tr>`;
+          return;
         }
 
-        function showToast(title, message) {
-            const toast = document.getElementById('toastNotification');
-            document.getElementById('toastTitle').innerText = title;
-            document.getElementById('toastMessage').innerText = message;
-            toast.classList.add('active');
-            setTimeout(() => toast.classList.remove('active'), 3500);
+        tbody.innerHTML = rows.map((b, idx) => `
+          <tr class="hover:bg-slate-50 transition">
+            <td class="px-4 py-3 font-medium text-slate-600">${idx + 1}</td>
+            <td class="px-4 py-3 font-semibold text-slate-900">${b.nama_pemesan || '-'}</td>
+            <td class="px-4 py-3 text-slate-600">
+              <a href="https://wa.me/${(b.whatsapp || '').replace(/^0/, '62').replace(/[^0-9]/g, '')}" target="_blank" class="text-emerald-600 hover:underline">
+                <i class="fa-brands fa-whatsapp mr-1"></i> ${b.whatsapp || '-'}
+              </a>
+            </td>
+            <td class="px-4 py-3 text-slate-700 font-medium">${b.kamar_dipesan || '-'}</td>
+            <td class="px-4 py-3 text-slate-600">${b.tanggal_mulai || '-'} <br><span class="text-xs text-slate-400">(${b.durasi_bulan || 1} bulan)</span></td>
+            <td class="px-4 py-3 font-semibold text-indigo-600">Rp ${Number(b.total_biaya || 0).toLocaleString('id-ID')}</td>
+            <td class="px-4 py-3">
+              <span class="px-2.5 py-1 text-xs font-semibold rounded-full ${b.status_booking === 'Confirmed' ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">
+                ${b.status_booking || 'Pending'}
+              </span>
+            </td>
+            <td class="px-4 py-3 space-x-1">
+              <button onclick="updateBookingStatus('${b.id}', 'Confirmed')" title="Konfirmasi" class="bg-emerald-600 hover:bg-emerald-700 text-white px-2.5 py-1.5 rounded text-xs transition"><i class="fa-solid fa-check"></i></button>
+              <button onclick="deleteBooking('${b.id}')" title="Hapus" class="bg-red-600 hover:bg-red-700 text-white px-2.5 py-1.5 rounded text-xs transition"><i class="fa-solid fa-trash"></i></button>
+            </td>
+          </tr>
+        `).join('');
+      } catch (err) {
+        console.error("Gagal load booking:", err);
+        document.getElementById('bookingTableBody').innerHTML = `<tr><td colspan="8" class="text-center py-8 text-red-500">Gagal memuat data: ${err.message}</td></tr>`;
+      }
+    }
+
+    async function loadKamarData() {
+      try {
+        const tbody = document.getElementById('kamarTableBody');
+        tbody.innerHTML = `<tr><td colspan="6" class="text-center py-8 text-slate-400"><i class="fa-solid fa-spinner fa-spin mr-2"></i> Memuat data kamar...</td></tr>`;
+        
+        const rows = await window.AppDB.list('kamar');
+        if (!rows || rows.length === 0) {
+          tbody.innerHTML = `<tr><td colspan="6" class="text-center py-8 text-slate-500">Belum ada data kamar.</td></tr>`;
+          return;
         }
 
-        async function loadAdminData() {
-            try {
-                const kamarList = await window.AppDB.list('kamar');
-                const bookingList = await window.AppDB.list('booking');
+        tbody.innerHTML = rows.map((k) => `
+          <tr class="hover:bg-slate-50 transition">
+            <td class="px-4 py-3 font-bold text-slate-800">${k.nomor_kamar || '-'}</td>
+            <td class="px-4 py-3 text-slate-700">${k.tipe || '-'}</td>
+            <td class="px-4 py-3 font-semibold text-indigo-600">Rp ${Number(k.harga || 0).toLocaleString('id-ID')}</td>
+            <td class="px-4 py-3 text-slate-600 text-xs">${k.fasilitas || '-'}</td>
+            <td class="px-4 py-3">
+              <span class="px-2.5 py-1 text-xs font-semibold rounded-full ${k.status === 'Tersedia' ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-200 text-slate-700'}">
+                ${k.status || 'Tersedia'}
+              </span>
+            </td>
+            <td class="px-4 py-3 space-x-1">
+              <button onclick='editKamar(${JSON.stringify(k)})' class="bg-amber-500 hover:bg-amber-600 text-white px-2.5 py-1.5 rounded text-xs transition"><i class="fa-solid fa-pen"></i></button>
+              <button onclick="deleteKamar('${k.id}')" class="bg-red-600 hover:bg-red-700 text-white px-2.5 py-1.5 rounded text-xs transition"><i class="fa-solid fa-trash"></i></button>
+            </td>
+          </tr>
+        `).join('');
+      } catch (err) {
+        console.error("Gagal load kamar:", err);
+        document.getElementById('kamarTableBody').innerHTML = `<tr><td colspan="6" class="text-center py-8 text-red-500">Gagal memuat kamar: ${err.message}</td></tr>`;
+      }
+    }
 
-                // Stats
-                document.getElementById('statTotalKamar').innerText = kamarList.length;
-                document.getElementById('statKamarTersedia').innerText = kamarList.filter(k => k.status === 'Tersedia').length;
-                document.getElementById('statBookingPending').innerText = bookingList.filter(b => b.status_booking === 'Pending').length;
+    async function updateBookingStatus(id, status) {
+      if (!confirm(`Ubah status booking menjadi ${status}?`)) return;
+      try {
+        await window.AppDB.update('booking', id, { status_booking: status });
+        alert('Status booking berhasil diperbarui!');
+        loadBookingData();
+      } catch (err) {
+        alert('Gagal memperbarui status: ' + err.message);
+      }
+    }
 
-                // Render Kamar Table
-                const kamarTbody = document.getElementById('adminKamarTableBody');
-                kamarTbody.innerHTML = '';
-                kamarList.forEach(k => {
-                    const tr = document.createElement('tr');
-                    tr.innerHTML = `
-                        <td><strong>${k.nomor_kamar}</strong></td>
-                        <td>${k.tipe}</td>
-                        <td>Rp ${Number(k.harga).toLocaleString('id-ID')}</td>
-                        <td><span class="badge-status ${k.status === 'Tersedia' ? 'badge-confirmed' : 'badge-pending'}">${k.status}</span></td>
-                        <td>${k.fasilitas}</td>
-                        <td>
-                            <div class="action-btns">
-                                <button class="btn btn-sm btn-outline" style="border-color:#cbd5e1; color:var(--dark);" onclick="editKamar('${k.id}')"><i class="fa-solid fa-pen"></i></button>
-                                <button class="btn btn-sm btn-outline" style="border-color:#ef4444; color:#ef4444;" onclick="deleteKamar('${k.id}')"><i class="fa-solid fa-trash"></i></button>
-                            </div>
-                        </td>
-                    `;
-                    kamarTbody.appendChild(tr);
-                });
+    async function deleteBooking(id) {
+      if (!confirm('Hapus data booking ini?')) return;
+      try {
+        await window.AppDB.remove('booking', id);
+        alert('Data booking berhasil dihapus!');
+        loadBookingData();
+      } catch (err) {
+        alert('Gagal menghapus: ' + err.message);
+      }
+    }
 
-                // Render Booking Table
-                const bookingTbody = document.getElementById('adminBookingTableBody');
-                bookingTbody.innerHTML = '';
-                bookingList.forEach(b => {
-                    const tr = document.createElement('tr');
-                    tr.innerHTML = `
-                        <td><strong>${b.nama_pemesan}</strong></td>
-                        <td><a href="https://wa.me/62${b.whatsapp.replace(/^0+/, '')}" target="_blank" class="text-success"><i class="fa-brands fa-whatsapp"></i> ${b.whatsapp}</a></td>
-                        <td>Kamar ${b.kamar_dipesan}</td>
-                        <td>${b.tanggal_mulai}</td>
-                        <td>${b.durasi_bulan} Bulan</td>
-                        <td><strong>Rp ${Number(b.total_biaya).toLocaleString('id-ID')}</strong></td>
-                        <td><span class="badge-status ${b.status_booking === 'Dikonfirmasi' ? 'badge-confirmed' : 'badge-pending'}">${b.status_booking}</span></td>
-                        <td>
-                            <div class="action-btns">
-                                ${b.status_booking === 'Pending' ? `<button class="btn btn-sm btn-primary" onclick="konfirmasiBooking('${b.id}', '${b.kamar_dipesan}')"><i class="fa-solid fa-check"></i> Konfirmasi</button>` : ''}
-                                <button class="btn btn-sm btn-outline" style="border-color:#ef4444; color:#ef4444;" onclick="deleteBooking('${b.id}')"><i class="fa-solid fa-trash"></i></button>
-                            </div>
-                        </td>
-                    `;
-                    bookingTbody.appendChild(tr);
-                });
+    function openAddKamarModal() {
+      document.getElementById('modalTitle').innerText = 'Tambah Kamar Baru';
+      document.getElementById('kamarForm').reset();
+      document.getElementById('editKamarId').value = '';
+      document.getElementById('kamarModal').classList.remove('hidden');
+    }
 
-            } catch(err) {
-                console.error(err);
-            }
+    function editKamar(k) {
+      document.getElementById('modalTitle').innerText = 'Edit Kamar';
+      document.getElementById('editKamarId').value = k.id || '';
+      document.getElementById('nomor_kamar').value = k.nomor_kamar || '';
+      document.getElementById('tipe_kamar').value = k.tipe || '';
+      document.getElementById('harga_kamar').value = k.harga || '';
+      document.getElementById('status_kamar').value = k.status || 'Tersedia';
+      document.getElementById('fasilitas_kamar').value = k.fasilitas || '';
+      document.getElementById('foto_kamar').value = k.foto_url || '';
+      document.getElementById('kamarModal').classList.remove('hidden');
+    }
+
+    function closeKamarModal() {
+      document.getElementById('kamarModal').classList.add('hidden');
+    }
+
+    async function saveKamar(e) {
+      e.preventDefault();
+      const id = document.getElementById('editKamarId').value;
+      const data = {
+        nomor_kamar: document.getElementById('nomor_kamar').value,
+        tipe: document.getElementById('tipe_kamar').value,
+        harga: Number(document.getElementById('harga_kamar').value),
+        status: document.getElementById('status_kamar').value,
+        fasilitas: document.getElementById('fasilitas_kamar').value,
+        foto_url: document.getElementById('foto_kamar').value || 'https://images.unsplash.com/photo-1598928506311-c55ded91a20c?auto=format&fit=crop&w=600&q=80'
+      };
+
+      try {
+        if (id) {
+          await window.AppDB.update('kamar', id, data);
+          alert('Kamar berhasil diperbarui!');
+        } else {
+          await window.AppDB.create('kamar', data);
+          alert('Kamar baru berhasil ditambahkan!');
         }
+        closeKamarModal();
+        loadKamarData();
+      } catch (err) {
+        alert('Gagal menyimpan kamar: ' + err.message);
+      }
+    }
 
-        function openTambahKamarModal() {
-            document.getElementById('modalKamarTitle').innerText = 'Tambah Kamar Baru';
-            document.getElementById('editKamarId').value = '';
-            document.getElementById('kamarForm').reset();
-            document.getElementById('kamarModal').classList.add('active');
-        }
+    async function deleteKamar(id) {
+      if (!confirm('Hapus kamar ini?')) return;
+      try {
+        await window.AppDB.remove('kamar', id);
+        alert('Kamar berhasil dihapus!');
+        loadKamarData();
+      } catch (err) {
+        alert('Gagal menghapus kamar: ' + err.message);
+      }
+    }
 
-        function closeKamarModal() {
-            document.getElementById('kamarModal').classList.remove('active');
-        }
-
-        async function editKamar(id) {
-            const kamarList = await window.AppDB.list('kamar');
-            const k = kamarList.find(item => item.id == id);
-            if(!k) return;
-            document.getElementById('modalKamarTitle').innerText = 'Edit Kamar ' + k.nomor_kamar;
-            document.getElementById('editKamarId').value = k.id;
-            document.getElementById('inputNomorKamar').value = k.nomor_kamar;
-            document.getElementById('inputTipeKamar').value = k.tipe;
-            document.getElementById('inputHargaKamar').value = k.harga;
-            document.getElementById('inputStatusKamar').value = k.status;
-            document.getElementById('inputFasilitasKamar').value = k.fasilitas;
-            document.getElementById('inputFotoKamar').value = k.foto_url;
-            document.getElementById('inputDeskripsiKamar').value = k.deskripsi;
-            document.getElementById('kamarModal').classList.add('active');
-        }
-
-        document.getElementById('kamarForm').addEventListener('submit', async function(e) {
-            e.preventDefault();
-            const id = document.getElementById('editKamarId').value;
-            const data = {
-                nomor_kamar: document.getElementById('inputNomorKamar').value,
-                tipe: document.getElementById('inputTipeKamar').value,
-                harga: Number(document.getElementById('inputHargaKamar').value),
-                status: document.getElementById('inputStatusKamar').value,
-                fasilitas: document.getElementById('inputFasilitasKamar').value,
-                foto_url: document.getElementById('inputFotoKamar').value,
-                deskripsi: document.getElementById('inputDeskripsiKamar').value
-            };
-
-            if(id) {
-                await window.AppDB.update('kamar', id, data);
-                showToast('Berhasil!', 'Data kamar berhasil diperbarui.');
-            } else {
-                await window.AppDB.create('kamar', data);
-                showToast('Berhasil!', 'Kamar baru berhasil ditambahkan.');
-            }
-            closeKamarModal();
-            loadAdminData();
-        });
-
-        async function deleteKamar(id) {
-            if(confirm('Yakin ingin menghapus kamar ini?')) {
-                await window.AppDB.remove('kamar', id);
-                showToast('Dihapus', 'Kamar berhasil dihapus.');
-                loadAdminData();
-            }
-        }
-
-        async function konfirmasiBooking(bookingId, nomorKamar) {
-            await window.AppDB.update('booking', bookingId, { status_booking: 'Dikonfirmasi' });
-            
-            // Ubah status kamar menjadi Terisi
-            const kamarList = await window.AppDB.list('kamar');
-            const kamar = kamarList.find(k => k.nomor_kamar == nomorKamar);
-            if(kamar) {
-                await window.AppDB.update('kamar', kamar.id, { status: 'Terisi' });
-            }
-
-            showToast('Dikonfirmasi!', 'Booking berhasil disetujui & kamar diset terisi.');
-            loadAdminData();
-        }
-
-        async function deleteBooking(id) {
-            if(confirm('Yakin ingin menghapus riwayat booking ini?')) {
-                await window.AppDB.remove('booking', id);
-                showToast('Dihapus', 'Data booking berhasil dihapus.');
-                loadAdminData();
-            }
-        }
-
-        // Init Load
-        loadAdminData();
-    </script>
+    // Load initial data
+    window.addEventListener('DOMContentLoaded', () => {
+      loadBookingData();
+    });
+  </script>
 </body>
 </html>
